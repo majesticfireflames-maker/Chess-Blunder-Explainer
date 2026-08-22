@@ -11,20 +11,16 @@ import requests
 from flask import Flask, render_template, request, jsonify
 from dotenv import load_dotenv
 
-# Load environment variables from .env file
 load_dotenv()
 
 app = Flask(__name__)
 
-# --- OpenRouter setup ---
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct"
 
-# --- Stockfish setup ---
 MANUAL_STOCKFISH_PATH = r'C:\Users\CC\Downloads\stockfish\stockfish-windows-x86-64.exe'
 
-# Use manual path if set, otherwise try to find on PATH
 if MANUAL_STOCKFISH_PATH:
     STOCKFISH_PATH = MANUAL_STOCKFISH_PATH
 else:
@@ -36,10 +32,9 @@ if not STOCKFISH_PATH or not os.path.isfile(STOCKFISH_PATH):
         "or set MANUAL_STOCKFISH_PATH above to the exact full path of the .exe file."
     )
 
-BLUNDER_THRESHOLD = 150   # centipawns (1.5 pawns) - swings bigger than this count as a blunder
+BLUNDER_THRESHOLD = 150
 MAX_BLUNDERS_TO_SHOW = 5
-ANALYSIS_DEPTH_TIME = 0.4  # seconds per move
-
+ANALYSIS_DEPTH_TIME = 0.4
 
 def fetch_pgn_from_lichess(url_or_id):
     match = re.search(r"lichess\.org/([a-zA-Z0-9]{8})", url_or_id)
@@ -49,21 +44,18 @@ def fetch_pgn_from_lichess(url_or_id):
     resp.raise_for_status()
     return resp.text
 
-
 def parse_pgn(pgn_text):
     game = chess.pgn.read_game(io.StringIO(pgn_text))
     if game is None:
         raise ValueError("Could not parse this PGN. Check the game link or pasted text.")
     return game
 
-
 def analyze_game(game):
-    """Walk the whole game once: build move list, FEN-per-position, and find blunders."""
     board = game.board()
     headers = game.headers
 
-    positions = [board.fen()]   # positions[0] = starting position
-    moves_raw = []               # flat list of {index, san, player}
+    positions = [board.fen()]
+    moves_raw = []
     blunders = []
 
     with chess.engine.SimpleEngine.popen_uci(STOCKFISH_PATH) as engine:
@@ -104,7 +96,6 @@ def analyze_game(game):
                         "evalSwing": round(abs(swing) / 100, 1),
                     })
 
-    # Group half-moves into full move pairs for the move list UI
     moves = []
     i = 0
     while i < len(moves_raw):
@@ -121,7 +112,7 @@ def analyze_game(game):
 
     blunders.sort(key=lambda b: -b["evalSwing"])
     blunders = blunders[:MAX_BLUNDERS_TO_SHOW]
-    blunders.sort(key=lambda b: b["moveIndex"])  # chronological order for display
+    blunders.sort(key=lambda b: b["moveIndex"])
 
     game_info = {
         "event": headers.get("Event", "Casual game"),
@@ -132,9 +123,7 @@ def analyze_game(game):
 
     return game_info, moves, positions, blunders
 
-
 def explain_blunder(blunder, player_rating_context="a club player around 1200 rating"):
-    """Ask the model for a structured coaching breakdown, returned as JSON."""
     prompt = f"""A chess player playing as {blunder['player']} just played {blunder['san']} \
 (move {blunder['moveNumber']}), a serious mistake - the evaluation swung against them by {blunder['evalSwing']} pawns.
 
@@ -183,11 +172,9 @@ Explain this to {player_rating_context}. Respond with ONLY valid JSON, no markdo
     except Exception:
         return fallback
 
-
 @app.route("/")
 def index():
     return render_template("index.html")
-
 
 @app.route("/analyze", methods=["POST"])
 def analyze():
@@ -231,7 +218,6 @@ def analyze():
         return jsonify({"error": "Could not fetch that game. Check the Lichess link is correct and public."}), 400
     except Exception as e:
         return jsonify({"error": f"Something went wrong: {str(e)}"}), 500
-
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=True)
