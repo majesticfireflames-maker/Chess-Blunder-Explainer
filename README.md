@@ -30,11 +30,6 @@ python app.py
 ```
 Open your browser to: http://localhost:8080
 
-## What's different from the Replit "quiet square" version
-This is a single Flask app - no Node, no monorepo, no separate backend server to juggle.
-It recreates the same look and the same core features:
-- Sidebar navigation (Review / Notes / Patterns)
-- Live board that updates as you click through moves
 - Move-by-move navigation
 - Structured coaching breakdown per blunder (theme, what was missed, the bigger pattern, a tip)
 - Study notes page (saved in your browser via localStorage - no backend needed for this part)
