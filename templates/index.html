@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiet Square — Find the move that changed everything</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">♞</div>
+      <div>
+        <div class="brand-name">quiet square</div>
+        <div class="brand-sub">chess coaching</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-label">Workspace</div>
+      <button class="nav-item active" data-page="review">Review a game</button>
+      <button class="nav-item" data-page="notes">Study notes</button>
+      <button class="nav-item" data-page="patterns">Spotting patterns</button>
+    </nav>
+    <div class="sidebar-note">
+      <strong>A better post-game habit</strong>
+      <p>Look for the decision behind the move, not just the number beside it.</p>
+    </div>
+  </aside>
+
+  <main class="main-wrap">
+
+    <!-- REVIEW PAGE -->
+    <section id="page-review" class="page">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">A quieter way to improve</div>
+          <h1>Find the move that<br>changed everything.</h1>
+          <p class="hero-copy">Paste a game. We'll point to the few decisions that mattered most, then explain the idea in plain English — like a coach beside the board.</p>
+        </div>
+      </div>
+
+      <section class="import-card">
+        <div class="import-head">
+          <span>Bring a game to the board</span>
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="modeLinkBtn">Lichess link</button>
+            <button class="mode-tab" id="modePgnBtn">Paste PGN</button>
+          </div>
+        </div>
+        <input type="text" id="linkInput" class="game-input" placeholder="https://lichess.org/••••••••">
+        <textarea id="pgnInput" class="game-input hidden" placeholder='[Event "Club night"]&#10;1. e4 e5 2. Nf3 Nc6 ...'></textarea>
+        <button class="analyze-btn" id="analyzeBtn">Explain my game</button>
+        <div class="input-help">
+          <span id="inputHelpText">Public Lichess games work best. No account connection needed.</span>
+          <button class="example-button" id="exampleBtn">Load an example</button>
+        </div>
+        <div id="errorBanner" class="error-banner hidden"></div>
+      </section>
+
+      <div id="loadingCard" class="loading-card hidden">
+        <p>Stockfish is reading the game, then the coach is finding the words…</p>
+      </div>
+
+      <div id="emptyState" class="empty-state">
+        <h2>Your board is waiting.</h2>
+        <p>Start with a public Lichess link or paste a PGN. We'll use a chess engine first, then turn the most important moments into a useful lesson.</p>
+      </div>
+
+      <div id="resultsView" class="hidden"></div>
+    </section>
+
+    <!-- NOTES PAGE -->
+    <section id="page-notes" class="page hidden">
+      <div class="utility-heading">
+        <div class="eyebrow">Your study shelf</div>
+        <h1>Notes worth carrying<br>to the next game.</h1>
+        <p>Keep the questions that make your review more useful. These stay in this browser.</p>
+      </div>
+      <div class="utility-grid">
+        <section class="utility-card">
+          <div class="section-heading"><h2>Add a post-game note</h2></div>
+          <textarea id="noteDraft" placeholder="What do you want to remember next time?"></textarea>
+          <button class="analyze-btn" id="addNoteBtn">Keep this thought</button>
+        </section>
+        <section class="utility-card">
+          <div class="section-heading"><h2>Saved thoughts</h2></div>
+          <div id="notesList" class="notes-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- PATTERNS PAGE -->
+    <section id="page-patterns" class="page hidden">
+      <div class="utility-heading">
+        <div class="eyebrow">Pattern library</div>
+        <h1>Spot the shape<br>before the mistake.</h1>
+        <p>Recurring ideas are easier to remember than isolated engine numbers.</p>
+      </div>
+      <div class="pattern-grid">
+        <article class="pattern-card"><div class="pattern-number">01</div><h2>Checks that abandon a defender</h2><p>Before a check, ask what the piece was protecting.</p></article>
+        <article class="pattern-card"><div class="pattern-number">02</div><h2>Pawn pushes around your king</h2><p>Trace every diagonal and file the pawn move opens.</p></article>
+        <article class="pattern-card"><div class="pattern-number">03</div><h2>Trading the active piece</h2><p>Name your piece's job before agreeing to an exchange.</p></article>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
